@@ -182,7 +182,7 @@ fun LessonScreen(
                             tts?.speak(cur.word.he, TextToSpeech.QUEUE_FLUSH, null, "w${cur.word.id}")
                         })
                         OptionGrid(cur.options.map { it.translation(lang) }, cur.options.map { it.emoji }) { chosen ->
-                            val ok = chosen == cur.word.id
+                            val ok = cur.options.getOrNull(chosen)?.id == cur.word.id
                             submitAnswer(ok, cur.word.id)
                         }
                         AnswerFooter(answered, lastCorrect, s = s, onNext = ::advance, onFinished = ::advance)
@@ -226,7 +226,7 @@ fun LessonScreen(
                             tts?.speak(cur.word.he, TextToSpeech.QUEUE_FLUSH, null, "w${cur.word.id}")
                         }
                         OptionGrid(cur.options.map { it.translit }, cur.options.map { it.emoji }) { chosen ->
-                            val ok = chosen == cur.word.id
+                            val ok = cur.options.getOrNull(chosen)?.id == cur.word.id
                             submitAnswer(ok, cur.word.id)
                         }
                         AnswerFooter(answered, lastCorrect, s = s, onNext = ::advance, onFinished = ::advance)
@@ -276,12 +276,12 @@ private fun HebrewPromptCard(he: String, showTranslit: Boolean, s: Strings, onSp
 
 @Composable
 private fun OptionGrid(primary: List<String>, secondary: List<String>, onPick: (Int) -> Unit) {
-    // simple 2-column grid of answer buttons
+    // simple 2-column grid of answer buttons (indices resolve positionally: labels can collide)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-        primary.chunked(2).forEach { row ->
+        primary.chunked(2).forEachIndexed { rowIndex, row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                row.forEach { label ->
-                    val i = primary.indexOfFirst { it == label }
+                row.forEachIndexed { colIdx, label ->
+                    val i = rowIndex * 2 + colIdx
                     Box(
                         modifier = Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
                             .background(Color.White).border(2.dp, Color(0xFFE5E5E5), RoundedCornerShape(14.dp))
