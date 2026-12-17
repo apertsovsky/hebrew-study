@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             HebrewStudyTheme {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    RootNavGraph(app.progress)
+                    RootNavGraph(app.progress, app.languageStore)
                 }
             }
         }

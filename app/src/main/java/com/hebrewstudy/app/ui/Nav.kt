@@ -1,5 +1,9 @@
 package com.hebrewstudy.app.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -7,6 +11,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.hebrewstudy.app.data.Category
+import com.hebrewstudy.app.data.LanguageStore
 import com.hebrewstudy.app.data.ProgressStore
 import com.hebrewstudy.app.data.Vocabulary
 
@@ -24,14 +29,19 @@ object Routes {
 }
 
 @Composable
-fun RootNavGraph(progress: ProgressStore) {
+fun RootNavGraph(progress: ProgressStore, languageStore: LanguageStore) {
     val nav = rememberNavController()
+    var lang by remember { mutableStateOf(languageStore.language) }
+
     NavHost(navController = nav, startDestination = Routes.HOME) {
 
         composable(Routes.HOME) {
-            HomeScreen(progress = progress) { cat ->
+            HomeScreen(progress = progress, lang = lang, onLanguageChange = { picked ->
+                languageStore.language = picked
+                lang = picked
+            }, onOpenCategory = { cat ->
                 if (cat == null) nav.navigate(Routes.browse("ALL")) else nav.navigate(Routes.category(cat.name))
-            }
+            })
         }
 
         composable(
@@ -42,6 +52,7 @@ fun RootNavGraph(progress: ProgressStore) {
             val cat = name.takeIf { it != "ALL" }?.let { runCatching { Category.valueOf(it) }.getOrNull() }
             CategoryScreen(
                 progress = progress,
+                lang = lang,
                 category = cat,
                 onBack = { nav.popBackStack() },
                 onStartLesson = { mode -> nav.navigate(Routes.lesson(name, mode)) }
@@ -60,6 +71,7 @@ fun RootNavGraph(progress: ProgressStore) {
             val cat = name.takeIf { it != "ALL" }?.let { runCatching { Category.valueOf(it) }.getOrNull() }
             LessonScreen(
                 progress = progress,
+                lang = lang,
                 category = cat,
                 mode = LessonMode.fromId(mode),
                 onFinish = { correct, total ->
@@ -75,7 +87,7 @@ fun RootNavGraph(progress: ProgressStore) {
         ) { backStack ->
             val name = backStack.arguments?.getString("categoryName") ?: "ALL"
             val cat = name.takeIf { it != "ALL" }?.let { runCatching { Category.valueOf(it) }.getOrNull() }
-            BrowseScreen(progress = progress, category = cat, onBack = { nav.popBackStack() })
+            BrowseScreen(progress = progress, lang = lang, category = cat, onBack = { nav.popBackStack() })
         }
 
         composable(
@@ -91,6 +103,7 @@ fun RootNavGraph(progress: ProgressStore) {
             val total = backStack.arguments?.getInt("total") ?: 0
             ResultsScreen(
                 progress = progress,
+                lang = lang,
                 correct = correct,
                 total = total,
                 onDone = {

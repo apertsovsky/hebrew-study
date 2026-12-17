@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,47 +14,70 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.hebrewstudy.app.data.AppLanguage
 import com.hebrewstudy.app.data.Category
 import com.hebrewstudy.app.data.ProgressStore
+import com.hebrewstudy.app.data.UiStrings
 import com.hebrewstudy.app.data.Vocabulary
 
 @Composable
-fun HomeScreen(progress: ProgressStore, onOpenCategory: (Category?) -> Unit) {
-    val xp = progress.xp
-    val streak = progress.streak
-    val gems = progress.gems
-    val learned = progress.learnedCount()
-    val mastered = progress.masteredCount()
+fun HomeScreen(
+    progress: ProgressStore,
+    lang: AppLanguage,
+    onLanguageChange: (AppLanguage) -> Unit,
+    onOpenCategory: (Category?) -> Unit
+) {
+    val s = UiStrings.forLanguage(lang)
+    var settingsOpen by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+        contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                Text("למוד עברית", style = MaterialTheme.typography.headlineLarge, color = DuoGreen)
-                Text("Hebrew Study", style = MaterialTheme.typography.titleMedium, color = InkLight)
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(s.learnTitle, style = MaterialTheme.typography.headlineLarge, color = DuoGreen)
+                        Text(s.appSubtitle, style = MaterialTheme.typography.titleMedium, color = InkLight)
+                    }
+                    IconButton(onClick = { settingsOpen = true }) {
+                        Icon(Icons.Filled.Settings, contentDescription = s.settingsTitle, tint = InkLight)
+                    }
+                }
                 Spacer(Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                    StatChip("🔥", "$streak", "streak")
-                    StatChip("⚡", "$xp", "XP")
-                    StatChip("💎", "$gems", "gems")
+                    StatChip("🔥", progress.streak.toString(), s.streak)
+                    StatChip("⚡", progress.xp.toString(), s.xp)
+                    StatChip("💎", progress.gems.toString(), s.gems)
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                    Text("Learned: $learned / ${Vocabulary.all.size}", style = MaterialTheme.typography.bodyMedium, color = InkLight)
-                    Text("Mastered: $mastered", style = MaterialTheme.typography.bodyMedium, color = InkLight)
+                    Text("${s.learnedLabel}: ${progress.learnedCount()} / ${Vocabulary.all.size}", style = MaterialTheme.typography.bodyMedium, color = InkLight)
+                    Text("${s.masteredLabel}: ${progress.masteredCount()}", style = MaterialTheme.typography.bodyMedium, color = InkLight)
                 }
             }
         }
@@ -66,6 +90,7 @@ fun HomeScreen(progress: ProgressStore, onOpenCategory: (Category?) -> Unit) {
 
             CategoryCard(
                 cat = cat,
+                lang = lang,
                 progressText = "$catLearned / ${words.size}",
                 progressPct = pct,
                 onClick = { onOpenCategory(cat) }
@@ -79,9 +104,20 @@ fun HomeScreen(progress: ProgressStore, onOpenCategory: (Category?) -> Unit) {
                     .padding(16.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text("📚 Browse All Words", color = Color.White, style = MaterialTheme.typography.titleMedium)
+                Text(s.browseAll, color = Color.White, style = MaterialTheme.typography.titleMedium)
             }
         }
+    }
+
+    if (settingsOpen) {
+        LanguageSettingsDialog(
+            lang = lang,
+            onPick = { picked ->
+                onLanguageChange(picked)
+                settingsOpen = false
+            },
+            onDismiss = { settingsOpen = false }
+        )
     }
 }
 
@@ -97,6 +133,7 @@ private fun StatChip(icon: String, value: String, label: String) {
 @Composable
 private fun CategoryCard(
     cat: Category,
+    lang: AppLanguage,
     progressText: String,
     progressPct: Int,
     onClick: () -> Unit
@@ -112,7 +149,7 @@ private fun CategoryCard(
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(cat.he, style = MaterialTheme.typography.titleLarge, color = InkDark)
-                    Text(cat.ru, style = MaterialTheme.typography.bodyMedium, color = InkLight)
+                    Text(cat.name(lang), style = MaterialTheme.typography.bodyMedium, color = InkLight)
                 }
                 Text(progressText, style = MaterialTheme.typography.bodyMedium, color = InkLight)
             }
@@ -124,4 +161,42 @@ private fun CategoryCard(
             )
         }
     }
+}
+
+@Composable
+private fun LanguageSettingsDialog(
+    lang: AppLanguage,
+    onPick: (AppLanguage) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val s = UiStrings.forLanguage(lang)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(s.settingsTitle, fontWeight = FontWeight.Bold) },
+        text = {
+            Column {
+                Text(s.settingsSubtitle, style = MaterialTheme.typography.bodyMedium, color = InkLight)
+                Spacer(Modifier.height(12.dp))
+                AppLanguage.entries.forEach { l ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { onPick(l) }
+                            .padding(vertical = 4.dp, horizontal = 8.dp)
+                    ) {
+                        RadioButton(selected = l == lang, onClick = { onPick(l) })
+                        Spacer(Modifier.width(8.dp))
+                        Text(l.nativeName, fontWeight = if (l == lang) FontWeight.Bold else FontWeight.Normal)
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(s.languageHint, style = MaterialTheme.typography.bodySmall, color = InkLight)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(s.settingsClose) }
+        }
+    )
 }

@@ -15,37 +15,49 @@ data class Word(
     val en: String,
     val emoji: String,
     val category: Category,
+    val ru: String? = null,
     val extra: String? = null
-)
+) {
+    /** Translation in the given UI language (falls back to English). */
+    fun translation(lang: AppLanguage): String = when (lang) {
+        AppLanguage.EN -> en
+        AppLanguage.RU -> ru ?: en
+    }
+}
 
-enum class Category(val ru: String, val he: String, val icon: String) {
-    GREETINGS("Greetings", "ברירות", "👋"),
-    PRONOUNS("Pronouns", "כינויים", "🧍"),
-    FOOD("Food", "אוכל", "🍎"),
-    DRINKS("Drinks", "משקאות", "🥤"),
-    ANIMALS("Animals", "חיות", "🐶"),
-    NATURE("Nature", "טבע", "🌳"),
-    BODY("Body", "גוף", "🫀"),
-    CLOTHES("Clothes", "ביגוד", "👕"),
-    HOUSE("House", "בית", "🏠"),
-    CITY("City", "עיר", "🏙️"),
-    TRAVEL("Travel", "נסיעות", "✈️"),
-    VERBS("Verbs", "פיעלים", "🏃"),
-    ADJECTIVES("Adjectives", "תארים", "🌈"),
-    TIME("Time", "זמן", "🕐"),
-    NATURE_WEATHER("Weather", "מזג אוויר", "☀️"),
-    EMOTIONS("Emotions", "רגשות", "😊"),
-    PHRASES("Phrases", "ביטויים", "💬"),
-    NUMBERS("Numbers", "מספרים", "🔢"),
-    COLORS("Colors", "צבעים", "🎨"),
-    QUESTIONS("Questions", "שאלות", "❓")
+enum class Category(val en: String, val ru: String, val he: String, val icon: String) {
+    GREETINGS("Greetings", "Приветствия", "ברירות", "👋"),
+    PRONOUNS("Pronouns", "Местоимения", "כינויים", "🧍"),
+    FOOD("Food", "Еда", "אוכל", "🍎"),
+    DRINKS("Drinks", "Напитки", "משקאות", "🥤"),
+    ANIMALS("Animals", "Животные", "חיות", "🐶"),
+    NATURE("Nature", "Природа", "טבע", "🌳"),
+    BODY("Body", "Тело", "גוף", "🫀"),
+    CLOTHES("Clothes", "Одежда", "ביגוד", "👕"),
+    HOUSE("House", "Дом", "בית", "🏠"),
+    CITY("City", "Город", "עיר", "🏙️"),
+    TRAVEL("Travel", "Путешествия", "נסיעות", "✈️"),
+    VERBS("Verbs", "Глаголы", "פיעלים", "🏃"),
+    ADJECTIVES("Adjectives", "Прилагательные", "תארים", "🌈"),
+    TIME("Time", "Время", "זמן", "🕐"),
+    NATURE_WEATHER("Weather", "Погода", "מזג אוויר", "☀️"),
+    EMOTIONS("Emotions", "Эмоции", "רגשות", "😊"),
+    PHRASES("Phrases", "Фразы", "ביטויים", "💬"),
+    NUMBERS("Numbers", "Числа", "מספרים", "🔢"),
+    COLORS("Colors", "Цвета", "צבעים", "🎨"),
+    QUESTIONS("Questions", "Вопросы", "שאלות", "❓");
+
+    fun name(lang: AppLanguage): String = when (lang) {
+        AppLanguage.EN -> en
+        AppLanguage.RU -> ru
+    }
 }
 
 object Vocabulary {
 
     private var idCounter = 0
     private fun w(he: String, translit: String, en: String, emoji: String, cat: Category, extra: String? = null) =
-        Word(++idCounter, he, translit, en, emoji, cat, extra)
+        Word(++idCounter, he, translit, en, emoji, cat, ru = RussianTranslations[en], extra = extra)
 
     val all: List<Word> = buildList {
         // ---------- GREETINGS ----------
