@@ -29,32 +29,38 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.hebrewstudy.app.data.AppLanguage
 import com.hebrewstudy.app.data.Category
+import com.hebrewstudy.app.data.LessonModeTitle
 import com.hebrewstudy.app.data.ProgressStore
+import com.hebrewstudy.app.data.Strings
+import com.hebrewstudy.app.data.UiStrings
 import com.hebrewstudy.app.data.Vocabulary
 import com.hebrewstudy.app.data.Word
 
 @Composable
 fun CategoryScreen(
     progress: ProgressStore,
+    lang: AppLanguage,
     category: Category?,
     onBack: () -> Unit,
     onStartLesson: (String) -> Unit
 ) {
+    val s = UiStrings.forLanguage(lang)
     val words = category?.let { Vocabulary.byCategory(it) } ?: Vocabulary.all
     val learned = words.count { progress.wordLevel(it.id) >= 3 }
 
     Column(Modifier.fillMaxSize().background(PaperBg).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = s.back)
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    category?.let { "${it.icon} ${it.he} · ${it.ru}" } ?: "📚 כל המילים · All words",
+                    category?.let { "${it.icon} ${it.he} · ${it.name(lang)}" } ?: s.allWordsTitle,
                     style = MaterialTheme.typography.headlineMedium
                 )
-                Text("$learned / ${words.size} נלמדו · learned", style = MaterialTheme.typography.bodyMedium, color = InkLight)
+                Text("$learned / ${words.size} ${s.learnedSuffix}", style = MaterialTheme.typography.bodyMedium, color = InkLight)
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -74,20 +80,29 @@ fun CategoryScreen(
                 LessonMode.TYPE -> words.size
                 LessonMode.MIXED -> words.size
             }
-            ModeCard(mode = mode, count = count, onClick = { onStartLesson(mode.id) })
+            ModeCard(mode = mode, count = count, s = s, onClick = { onStartLesson(mode.id) })
             Spacer(Modifier.height(12.dp))
         }
     }
 }
 
+private val LessonMode.titleKey: LessonModeTitle
+    get() = when (this) {
+        LessonMode.PRACTICE -> LessonModeTitle.PRACTICE
+        LessonMode.PICTURE -> LessonModeTitle.PICTURE
+        LessonMode.LISTEN -> LessonModeTitle.LISTEN
+        LessonMode.TYPE -> LessonModeTitle.TYPE
+        LessonMode.MIXED -> LessonModeTitle.MIXED
+    }
+
 @Composable
-private fun ModeCard(mode: LessonMode, count: Int, onClick: () -> Unit) {
-    val (color, descEn) = when (mode) {
-        LessonMode.PRACTICE -> DuoGreen to "Mixed exercise types"
-        LessonMode.PICTURE -> DuoBlue to "Look at the picture, name it in Hebrew"
-        LessonMode.LISTEN -> DuoPurple to "Hear the word, pick the meaning"
-        LessonMode.TYPE -> DuoOrange to "Type the Hebrew word"
-        LessonMode.MIXED -> DuoRed to "Everything at once"
+private fun ModeCard(mode: LessonMode, count: Int, s: Strings, onClick: () -> Unit) {
+    val color = when (mode) {
+        LessonMode.PRACTICE -> DuoGreen
+        LessonMode.PICTURE -> DuoBlue
+        LessonMode.LISTEN -> DuoPurple
+        LessonMode.TYPE -> DuoOrange
+        LessonMode.MIXED -> DuoRed
     }
     Box(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
@@ -98,33 +113,34 @@ private fun ModeCard(mode: LessonMode, count: Int, onClick: () -> Unit) {
             Spacer(Modifier.padding(8.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text("${mode.titleHe} · ${mode.titleEn}", style = MaterialTheme.typography.titleLarge, color = Color.White)
-                Text("$descEn · $count questions", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
+                Text("${s.modeDesc[mode.titleKey]} · $count ${s.questionsLabel}", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
             }
         }
     }
 }
 
 @Composable
-fun BrowseScreen(progress: ProgressStore, category: Category?, onBack: () -> Unit) {
+fun BrowseScreen(progress: ProgressStore, lang: AppLanguage, category: Category?, onBack: () -> Unit) {
+    val s = UiStrings.forLanguage(lang)
     val words = category?.let { Vocabulary.byCategory(it) } ?: Vocabulary.all
     Column(Modifier.fillMaxSize().background(PaperBg)) {
         Row(Modifier.fillMaxWidth().background(Color.White).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = s.back)
             }
             Text(
-                category?.let { "${it.icon} ${it.he}" } ?: "📚 כל המילים",
+                category?.let { "${it.icon} ${it.he}" } ?: s.allWordsEmpty,
                 style = MaterialTheme.typography.titleLarge
             )
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            words.forEach { w -> WordRow(w, progress.wordLevel(w.id)) }
+            words.forEach { w -> WordRow(w, lang, progress.wordLevel(w.id)) }
         }
     }
 }
 
 @Composable
-private fun WordRow(word: Word, level: Int) {
+private fun WordRow(word: Word, lang: AppLanguage, level: Int) {
     Row(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -133,14 +149,15 @@ private fun WordRow(word: Word, level: Int) {
         Spacer(Modifier.padding(8.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(word.he, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Start)
-            Text("${word.translit} · ${word.en}", style = MaterialTheme.typography.bodyMedium, color = InkLight)
+            Text("${word.translit} · ${word.translation(lang)}", style = MaterialTheme.typography.bodyMedium, color = InkLight)
         }
         Text("🔥".repeat(level), fontSize = 12.sp)
     }
 }
 
 @Composable
-fun ResultsScreen(progress: ProgressStore, correct: Int, total: Int, onDone: () -> Unit) {
+fun ResultsScreen(progress: ProgressStore, lang: AppLanguage, correct: Int, total: Int, onDone: () -> Unit) {
+    val s = UiStrings.forLanguage(lang)
     val pct = if (total > 0) correct * 100 / total else 0
     Column(
         Modifier.fillMaxSize().background(PaperBg).padding(24.dp),
@@ -151,15 +168,15 @@ fun ResultsScreen(progress: ProgressStore, correct: Int, total: Int, onDone: () 
         Spacer(Modifier.height(16.dp))
         Text(
             when {
-                pct >= 80 -> "מושלם! Perfect!"
-                pct >= 50 -> "כל הכבוד! Good job!"
-                else -> "לא לאכול! Keep practicing!"
+                pct >= 80 -> s.perfect
+                pct >= 50 -> s.goodJob
+                else -> s.keepPracticing
             },
             style = MaterialTheme.typography.headlineLarge,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(8.dp))
-        Text("$correct / $total נכונות · correct ($pct%)", style = MaterialTheme.typography.titleMedium, color = InkLight)
+        Text("$correct / $total ${s.correctOf} ($pct%)", style = MaterialTheme.typography.titleMedium, color = InkLight)
         Spacer(Modifier.height(24.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -168,10 +185,10 @@ fun ResultsScreen(progress: ProgressStore, correct: Int, total: Int, onDone: () 
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("🔥", fontSize = 28.sp)
-                Text("${progress.streak} ימים", style = MaterialTheme.typography.titleLarge, color = DuoOrange)
+                Text("${progress.streak} ${s.daysLabel}", style = MaterialTheme.typography.titleLarge, color = DuoOrange)
             }
         }
         Spacer(Modifier.height(32.dp))
-        DuolingoButton("חזרה הביתה · Back home", DuoGreen) { onDone() }
+        DuolingoButton(s.backHome, DuoGreen) { onDone() }
     }
 }

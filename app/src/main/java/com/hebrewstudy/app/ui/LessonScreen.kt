@@ -46,8 +46,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.hebrewstudy.app.data.AppLanguage
 import com.hebrewstudy.app.data.Category
+import com.hebrewstudy.app.data.Strings
 import com.hebrewstudy.app.data.ProgressStore
+import com.hebrewstudy.app.data.UiStrings
 import com.hebrewstudy.app.data.Vocabulary
 import java.util.Locale
 
@@ -79,11 +82,13 @@ fun rememberHebrewTts(): TextToSpeech? {
 @Composable
 fun LessonScreen(
     progress: ProgressStore,
+    lang: AppLanguage,
     category: Category?,
     mode: LessonMode,
     onFinish: (correct: Int, total: Int) -> Unit,
     onQuit: () -> Unit
 ) {
+    val s = UiStrings.forLanguage(lang)
     val context = LocalContext.current
     val tts = rememberHebrewTts()
 
@@ -127,9 +132,9 @@ fun LessonScreen(
     if (steps.isEmpty()) {
         Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Text("🎉", fontSize = 64.sp)
-            Text("אין מילים כאן", style = MaterialTheme.typography.titleLarge)
+            Text(s.noWords, style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(16.dp))
-            DuolingoButton("חזרה · Back", DuoBlue) { onQuit() }
+            DuolingoButton(s.back, DuoBlue) { onQuit() }
         }
         return
     }
@@ -142,7 +147,7 @@ fun LessonScreen(
         // top bar: quit + progress + hearts
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { if (wrongCount >= 3 || true) onQuit() }) {
-                Icon(Icons.Filled.Close, contentDescription = "Quit", tint = InkLight)
+                Icon(Icons.Filled.Close, contentDescription = s.quit, tint = InkLight)
             }
             LinearProgressIndicator(
                 progress = { progressFraction },
@@ -163,39 +168,39 @@ fun LessonScreen(
                 when (step) {
                     is Exercise.PictureToHebrew -> {
                         val cur = step
-                        BigPictureCard(cur.word.emoji, "איפה זה בעברית?", "How do you say this in Hebrew?")
-                        OptionGrid(cur.options.map { it.he }, cur.options.map { it.translit }) { chosenIdx ->
+                        BigPictureCard(cur.word.emoji, s.picturePromptHe, s.picturePromptEn)
+                        OptionGrid(cur.options.map { it.he }, cur.options.map { it.translation(lang) }) { chosenIdx ->
                             val ok = chosenIdx == cur.options.indexOfFirst { it.he == cur.word.he }
                             submitAnswer(ok, cur.word.id)
                         }
-                        AnswerFooter(answered, lastCorrect, onNext = ::advance, onFinished = ::advance)
+                        AnswerFooter(answered, lastCorrect, s = s, onNext = ::advance, onFinished = ::advance)
                     }
 
                     is Exercise.HebrewToEnglish -> {
                         val cur = step
-                        HebrewPromptCard(cur.word.he, showTranslit = mode == LessonMode.LISTEN) {
+                        HebrewPromptCard(cur.word.he, showTranslit = mode == LessonMode.LISTEN, s = s, onSpeak = {
                             tts?.speak(cur.word.he, TextToSpeech.QUEUE_FLUSH, null, "w${cur.word.id}")
-                        }
-                        OptionGrid(cur.options.map { it.en }, cur.options.map { it.emoji }) { chosen ->
+                        })
+                        OptionGrid(cur.options.map { it.translation(lang) }, cur.options.map { it.emoji }) { chosen ->
                             val ok = chosen == cur.word.id
                             submitAnswer(ok, cur.word.id)
                         }
-                        AnswerFooter(answered, lastCorrect, onNext = ::advance, onFinished = ::advance)
+                        AnswerFooter(answered, lastCorrect, s = s, onNext = ::advance, onFinished = ::advance)
                     }
 
                     is Exercise.TypeHebrew -> {
                         val cur = step
-                        BigPictureCard(cur.word.emoji, "כתוב בעברית", "Type it in Hebrew")
+                        BigPictureCard(cur.word.emoji, s.typePromptHe, s.typePromptEn)
                         OutlinedTextField(
                             value = typed,
                             onValueChange = { typed = it },
                             modifier = Modifier.fillMaxWidth(),
-                            placeholder = { Text("הקלד כאן...", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+                            placeholder = { Text(s.typePlaceholder, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
                             textStyle = MaterialTheme.typography.headlineMedium.copy(textAlign = TextAlign.Center),
                             enabled = !answered
                         )
                         DuolingoButton(
-                            text = if (answered) "המשך · Continue" else "בדוק · Check",
+                            text = if (answered) s.continue_ else s.check,
                             color = when {
                                 !answered -> DuoGreen
                                 lastCorrect -> DuoGreen
@@ -211,20 +216,20 @@ fun LessonScreen(
                             }
                         }
                         if (answered && !lastCorrect) {
-                            Text("התשובה הנכונה: ${cur.word.he} (${cur.word.translit})", color = DuoRed, style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                            Text("${s.correctAnswerHe}: ${cur.word.he} (${cur.word.translit})", color = DuoRed, style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                         }
                     }
 
                     is Exercise.HebrewToTranslit -> {
                         val cur = step
-                        HebrewPromptCard(cur.word.he, showTranslit = false) {
+                        HebrewPromptCard(cur.word.he, showTranslit = false, s = s) {
                             tts?.speak(cur.word.he, TextToSpeech.QUEUE_FLUSH, null, "w${cur.word.id}")
                         }
                         OptionGrid(cur.options.map { it.translit }, cur.options.map { it.emoji }) { chosen ->
                             val ok = chosen == cur.word.id
                             submitAnswer(ok, cur.word.id)
                         }
-                        AnswerFooter(answered, lastCorrect, onNext = ::advance, onFinished = ::advance)
+                        AnswerFooter(answered, lastCorrect, s = s, onNext = ::advance, onFinished = ::advance)
                     }
                 }
             }
@@ -249,7 +254,7 @@ private fun BigPictureCard(emoji: String, titleHe: String, titleEn: String) {
 }
 
 @Composable
-private fun HebrewPromptCard(he: String, showTranslit: Boolean, onSpeak: () -> Unit) {
+private fun HebrewPromptCard(he: String, showTranslit: Boolean, s: Strings, onSpeak: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         Box(
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
@@ -262,7 +267,7 @@ private fun HebrewPromptCard(he: String, showTranslit: Boolean, onSpeak: () -> U
                     Spacer(Modifier.height(8.dp))
                 }
                 IconButton(onClick = onSpeak) {
-                    Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Speak", tint = DuoBlue, modifier = Modifier.size(48.dp))
+                    Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = s.speak, tint = DuoBlue, modifier = Modifier.size(48.dp))
                 }
             }
         }
@@ -276,7 +281,7 @@ private fun OptionGrid(primary: List<String>, secondary: List<String>, onPick: (
         primary.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 row.forEach { label ->
-                    val i = primary.indexOf(label)
+                    val i = primary.indexOfFirst { it == label }
                     Box(
                         modifier = Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
                             .background(Color.White).border(2.dp, Color(0xFFE5E5E5), RoundedCornerShape(14.dp))
@@ -296,11 +301,11 @@ private fun OptionGrid(primary: List<String>, secondary: List<String>, onPick: (
 }
 
 @Composable
-private fun AnswerFooter(answered: Boolean, lastCorrect: Boolean, onNext: () -> Unit, onFinished: () -> Unit) {
+private fun AnswerFooter(answered: Boolean, lastCorrect: Boolean, s: Strings, onNext: () -> Unit, onFinished: () -> Unit) {
     AnimatedVisibility(visible = answered, enter = fadeIn()) {
         Column(Modifier.fillMaxWidth()) {
             DuolingoButton(
-                text = if (lastCorrect) "מעולה! המשך · Continue" else "נסה שוב · Try again",
+                text = if (lastCorrect) s.correct else s.tryAgain,
                 color = if (lastCorrect) DuoGreen else DuoRed,
                 onClick = onNext
             )
