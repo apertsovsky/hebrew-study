@@ -36,7 +36,10 @@ fun RootNavGraph(progress: ProgressStore, languageStore: LanguageStore) {
     NavHost(navController = nav, startDestination = Routes.HOME) {
 
         composable(Routes.HOME) {
-            HomeScreen(progress = progress, lang = lang, onLanguageChange = { languageStore.language = it }, onOpenCategory = { cat ->
+            HomeScreen(progress = progress, lang = lang, onLanguageChange = { picked ->
+                languageStore.language = picked
+                lang = picked
+            }, onOpenCategory = { cat ->
                 if (cat == null) nav.navigate(Routes.browse("ALL")) else nav.navigate(Routes.category(cat.name))
             })
         }
