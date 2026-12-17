@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Alef letter, Duolingo-style -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,26 C60,26 66,30 68,36 L74,52 L80,36 C82,30 88,26 94,28 L94,34 C90,34 87,37 85,42 L76,66 C74,72 68,76 62,76 L54,76 L54,82 L46,82 L46,76 L38,76 C32,76 26,72 24,66 L15,42 C13,37 10,34 6,34 L6,28 C12,26 18,30 20,36 L26,52 L32,36 C34,30 40,26 46,26 Z M54,34 C50,34 47,36 46,40 L38,62 C37,65 39,68 42,68 L54,68 Z" />
+</vector>
