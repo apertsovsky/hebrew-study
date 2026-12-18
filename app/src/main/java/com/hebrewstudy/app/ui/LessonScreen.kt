@@ -187,7 +187,8 @@ fun LessonScreen(
                                 }
                             }
                         }
-                        OptionGrid(cur.options.map { it.he }, cur.options.map { it.translation(lang) }) { chosenIdx ->
+                        // picture mode: no translations anywhere on the card - tap the picture to reveal
+                        OptionGrid(cur.options.map { it.he }) { chosenIdx ->
                             val ok = chosenIdx == cur.options.indexOfFirst { it.he == cur.word.he }
                             submitAnswer(ok, cur.word.id)
                         }
@@ -307,7 +308,7 @@ private fun HebrewPromptCard(he: String, showTranslit: Boolean, s: Strings, onSp
 }
 
 @Composable
-private fun OptionGrid(primary: List<String>, secondary: List<String>, onPick: (Int) -> Unit) {
+private fun OptionGrid(primary: List<String>, secondary: List<String> = emptyList(), onPick: (Int) -> Unit) {
     // simple 2-column grid of answer buttons (indices resolve positionally: labels can collide)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
         primary.chunked(2).forEachIndexed { rowIndex, row ->
@@ -321,7 +322,9 @@ private fun OptionGrid(primary: List<String>, secondary: List<String>, onPick: (
                         contentAlignment = Alignment.Center
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(secondary.getOrNull(i) ?: "", fontSize = 20.sp)
+                            if (secondary.isNotEmpty()) {
+                                Text(secondary.getOrNull(i) ?: "", fontSize = 20.sp)
+                            }
                             Text(label, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                         }
                     }
