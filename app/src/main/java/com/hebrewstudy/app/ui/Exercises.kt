@@ -15,6 +15,8 @@ sealed class Exercise {
     data class TypeHebrew(val word: Word) : Exercise()
     /** Show Hebrew, choose the correct transliteration among options. */
     data class HebrewToTranslit(val word: Word, val options: List<Word>) : Exercise()
+    /** Show a pronoun + form prompt for a verb, pick the correct conjugated form. */
+    data class Conjugation(val word: Word, val options: List<Word>) : Exercise()
 }
 
 enum class LessonMode(val id: String, val titleHe: String, val titleEn: String, val icon: String) {
@@ -22,7 +24,8 @@ enum class LessonMode(val id: String, val titleHe: String, val titleEn: String, 
     PICTURE("picture", "תמונות", "Pictures", "🖼️"),
     LISTEN("listen", "הקשבה", "Listening", "🎧"),
     TYPE("type", "כתיבה", "Writing", "✍️"),
-    MIXED("mixed", "מעורב", "Mixed", "🎲");
+    MIXED("mixed", "מעורב", "Mixed", "🎲"),
+    CONJUGATION("conjugation", "צורות פועלים", "Verb Forms", "🔤");
 
     companion object {
         fun fromId(id: String): LessonMode = entries.firstOrNull { it.id == id } ?: PRACTICE
@@ -50,6 +53,7 @@ object ExerciseFactory {
                     else -> Exercise.HebrewToTranslit(w, distractors(w, pool, 4))
                 }
             }
+            LessonMode.CONJUGATION -> pool.map { Exercise.Conjugation(it, distractors(it, pool, 4)) }
             LessonMode.MIXED -> pool.map { w ->
                 when (rnd.nextInt(4)) {
                     0 -> Exercise.PictureToHebrew(w, distractors(w, pool, 4))
