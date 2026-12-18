@@ -21,6 +21,7 @@ object Routes {
     const val LESSON = "lesson/{categoryName}/{mode}"
     const val BROWSE = "browse/{categoryName}"
     const val RESULTS = "results/{categoryName}/{mode}/{correct}/{total}"
+    const val COACH = "coach"
 
     fun category(name: String) = "category/$name"
     fun lesson(cat: String, mode: String) = "lesson/$cat/$mode"
@@ -41,7 +42,21 @@ fun RootNavGraph(progress: ProgressStore, languageStore: LanguageStore) {
                 lang = picked
             }, onOpenCategory = { cat ->
                 if (cat == null) nav.navigate(Routes.browse("ALL")) else nav.navigate(Routes.category(cat.name))
-            })
+            }, onOpenCoach = { nav.navigate(Routes.COACH) })
+        }
+
+        composable(Routes.COACH) {
+            LessonScreen(
+                progress = progress,
+                lang = lang,
+                category = null,
+                mode = LessonMode.PRACTICE,
+                coach = true,
+                onFinish = { correct, total ->
+                    nav.navigate(Routes.results("COACH", LessonMode.PRACTICE.id, correct, total)) { popUpTo(Routes.COACH) { inclusive = true } }
+                },
+                onQuit = { nav.popBackStack() }
+            )
         }
 
         composable(
@@ -74,6 +89,7 @@ fun RootNavGraph(progress: ProgressStore, languageStore: LanguageStore) {
                 lang = lang,
                 category = cat,
                 mode = LessonMode.fromId(mode),
+                coach = false,
                 onFinish = { correct, total ->
                     nav.navigate(Routes.results(name, mode, correct, total)) { popUpTo(Routes.LESSON) { inclusive = true } }
                 },

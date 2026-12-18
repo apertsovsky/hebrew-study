@@ -87,18 +87,23 @@ fun LessonScreen(
     category: Category?,
     mode: LessonMode,
     onFinish: (correct: Int, total: Int) -> Unit,
-    onQuit: () -> Unit
+    onQuit: () -> Unit,
+    coach: Boolean
 ) {
     val s = UiStrings.forLanguage(lang)
     val context = LocalContext.current
     val tts = rememberHebrewTts()
 
-    val words = remember {
-        val pool = category?.let { Vocabulary.byCategory(it) } ?: Vocabulary.all
-        // prioritise weak words, mix in some fresh ones
-        pool.sortedBy { progress.wordLevel(it.id) }.take(12)
+    val steps = remember {
+        if (coach) {
+            val ids = progress.dueWordIds().take(20)
+            ExerciseFactory.buildCoachSteps(Vocabulary.all.filter { it.id in ids })
+        } else {
+            val pool = category?.let { Vocabulary.byCategory(it) } ?: Vocabulary.all
+            // prioritise weak words, mix in some fresh ones
+            pool.sortedBy { progress.wordLevel(it.id) }.take(12)
+        }
     }
-    val steps = remember { ExerciseFactory.buildSteps(words, mode) }
 
     var index by remember { mutableStateOf(0) }
     var correctCount by remember { mutableStateOf(0) }
@@ -111,7 +116,7 @@ fun LessonScreen(
         if (answered) return
         answered = true
         lastCorrect = ok
-        progress.markAnswered(wordId, ok)
+        if (coach) progress.markCoachAnswer(wordId, ok) else progress.markAnswered(wordId, ok)
         if (ok) {
             correctCount += 1
             progress.xp = progress.xp + 2

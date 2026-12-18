@@ -47,6 +47,38 @@ class ProgressStore(context: Context) {
         prefs.edit().putInt("w_$wordId", next).apply()
     }
 
+    // ---- Coach mode: spaced repetition (simplified SM-2) ----
+
+    /** Interval (in days) for repetition step index; step 0 = due immediately. */
+    private fun srsIntervalDays(step: Int): Int = when (step) {
+        0 -> 0
+        1 -> 1
+        2 -> 3
+        3 -> 7
+        4 -> 14
+        else -> 30
+    }
+
+    private fun srsStep(wordId: Int): Int = prefs.getInt("srs_step_$wordId", 0)
+
+    /** Words whose review is due now (never studied counts as due). */
+    fun dueWordIds(): List<Int> {
+        val now = System.currentTimeMillis()
+        return Vocabulary.all.filter { srsStep(it.id) == 0 || prefs.getLong("srs_due_${it.id}", 0L) <= now }
+            .map { it.id }
+    }
+
+    fun dueCount(): Int = dueWordIds().size
+
+    /** Record a coach answer: correct advances the interval, wrong resets to 10 minutes. */
+    fun markCoachAnswer(wordId: Int, correct: Boolean) {
+        val step = if (correct) minOf(5, srsStep(wordId) + 1) else 0
+        val days = srsIntervalDays(step)
+        val due = if (step == 0) System.currentTimeMillis() + 10 * 60_000L
+            else System.currentTimeMillis() + days * 86_400_000L
+        prefs.edit().putInt("srs_step_$wordId", step).putLong("srs_due_$wordId", due).apply()
+    }
+
     fun learnedCount(): Int = Vocabulary.all.count { wordLevel(it.id) >= 3 }
 
     fun masteredCount(): Int = Vocabulary.all.count { wordLevel(it.id) >= 5 }
