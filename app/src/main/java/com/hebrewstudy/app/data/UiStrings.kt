@@ -39,10 +39,14 @@ data class Strings(
     val quit: String,
     val speak: String,
     val correct: String,
-    val tryAgain: String
+    val tryAgain: String,
+    val conjFormPresent: String,
+    val conjFormPresentPl: String,
+    val conjFormPast: String,
+    val conjFormFuture: String
 )
 
-enum class LessonModeTitle { PRACTICE, PICTURE, LISTEN, TYPE, MIXED }
+enum class LessonModeTitle { PRACTICE, PICTURE, LISTEN, TYPE, MIXED, CONJUGATION }
 
 object UiStrings {
 
@@ -75,7 +79,8 @@ object UiStrings {
                 LessonModeTitle.PICTURE to "Look at the picture, name it in Hebrew",
                 LessonModeTitle.LISTEN to "Hear the word, pick the meaning",
                 LessonModeTitle.TYPE to "Type the Hebrew word",
-                LessonModeTitle.MIXED to "Everything at once"
+                LessonModeTitle.MIXED to "Everything at once",
+                LessonModeTitle.CONJUGATION to "Pick the correct verb form"
             ),
             questionsLabel = "questions",
             perfect = "מושלם! Perfect!",
@@ -91,7 +96,11 @@ object UiStrings {
             quit = "Quit",
             speak = "Speak",
             correct = "מעולה! המשך · Continue",
-            tryAgain = "נסה שוב · Try again"
+            tryAgain = "נסה שוב · Try again",
+            conjFormPresent = "present, he (מ', יחיד)",
+            conjFormPresentPl = "present, they (מ', רבים)",
+            conjFormPast = "past, I (1st sg)",
+            conjFormFuture = "future, I (1st sg)"
         )
 
         AppLanguage.RU -> Strings(
@@ -122,7 +131,8 @@ object UiStrings {
                 LessonModeTitle.PICTURE to "Посмотрите на картинку и назовите на иврите",
                 LessonModeTitle.LISTEN to "Услышьте слово, выберите перевод",
                 LessonModeTitle.TYPE to "Напишите слово на иврите",
-                LessonModeTitle.MIXED to "Всё сразу"
+                LessonModeTitle.MIXED to "Всё сразу",
+                LessonModeTitle.CONJUGATION to "Выберите правильную форму глагола"
             ),
             questionsLabel = "вопросов",
             perfect = "מושלם! Отлично!",
@@ -138,7 +148,11 @@ object UiStrings {
             quit = "Выйти",
             speak = "Прослушать",
             correct = "Отлично! Продолжить",
-            tryAgain = "Попробуйте ещё раз"
+            tryAgain = "Попробуйте ещё раз",
+            conjFormPresent = "настоящее время, он (ед.ч.)",
+            conjFormPresentPl = "настоящее время, они (мн.ч.)",
+            conjFormPast = "прошедшее время, я (1-е л.)",
+            conjFormFuture = "будущее время, я (1-е л.)"
         )
     }
 }

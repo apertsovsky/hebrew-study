@@ -52,6 +52,7 @@ import com.hebrewstudy.app.data.Strings
 import com.hebrewstudy.app.data.ProgressStore
 import com.hebrewstudy.app.data.UiStrings
 import com.hebrewstudy.app.data.Vocabulary
+import com.hebrewstudy.app.data.VerbConjugations
 import java.util.Locale
 
 private const val HEB_LOCALE = "iw-IL"
@@ -249,6 +250,61 @@ fun LessonScreen(
                             submitAnswer(ok, cur.word.id)
                         }
                         AnswerFooter(answered, lastCorrect, s = s, onNext = ::advance, onFinished = ::advance)
+                    }
+
+                    is Exercise.Conjugation -> {
+                        val cur = step
+                        val forms = VerbConjugations.formsFor(cur.word.en)
+                        if (forms == null) {
+                            Text(s.noWords, style = MaterialTheme.typography.titleLarge)
+                        } else {
+                            // rotate through the four form prompts so each question varies
+                            val promptIdx = (cur.word.id + index) % 4
+                            val prompt = when (promptIdx) {
+                                0 -> s.conjFormPresent
+                                1 -> s.conjFormPresentPl
+                                2 -> s.conjFormPast
+                                else -> s.conjFormFuture
+                            }
+                            val answer = when (promptIdx) {
+                                0 -> forms.presentM
+                                1 -> forms.presentP
+                                2 -> forms.past1s
+                                else -> forms.future1s
+                            }
+                            // options: this form plus forms of other verbs in the pool
+                            val decoys = cur.options.filter { it.id != cur.word.id }
+                                .mapNotNull { VerbConjugations.formsFor(it.en) }
+                                .shuffled().take(3)
+                                .map { listOf(it.presentM, it.presentP, it.past1s, it.future1s) }
+                                .flatten().shuffled()
+                            val choices = (listOf(answer) + decoys).shuffled()
+                            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                                    Text("🔤", fontSize = 48.sp)
+                                    Text("${cur.word.he} (${cur.word.translit})", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                                    Text("→ ${cur.word.translation(lang)}", style = MaterialTheme.typography.bodyMedium, color = InkLight, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                                    Spacer(Modifier.height(8.dp))
+                                    Text(prompt, style = MaterialTheme.typography.titleMedium, color = DuoBlue, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                                }
+                                choices.chunked(2).forEach { rowChoices ->
+                                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                        rowChoices.forEach { form ->
+                                            Box(
+                                                modifier = Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
+                                                    .background(Color.White).border(2.dp, Color(0xFFE5E5E5), RoundedCornerShape(14.dp))
+                                                    .clickable { submitAnswer(form == answer, cur.word.id) }.padding(16.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(form, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                                            }
+                                        }
+                                        if (rowChoices.size == 1) Spacer(Modifier.weight(1f))
+                                    }
+                                }
+                            }
+                            AnswerFooter(answered, lastCorrect, s = s, onNext = ::advance, onFinished = ::advance)
+                        }
                     }
                 }
             }

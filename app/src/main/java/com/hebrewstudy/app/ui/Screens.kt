@@ -36,6 +36,7 @@ import com.hebrewstudy.app.data.ProgressStore
 import com.hebrewstudy.app.data.Strings
 import com.hebrewstudy.app.data.UiStrings
 import com.hebrewstudy.app.data.Vocabulary
+import com.hebrewstudy.app.data.VerbConjugations
 import com.hebrewstudy.app.data.Word
 
 @Composable
@@ -79,6 +80,7 @@ fun CategoryScreen(
                 LessonMode.LISTEN -> words.size
                 LessonMode.TYPE -> words.size
                 LessonMode.MIXED -> words.size
+                LessonMode.CONJUGATION -> words.count { VerbConjugations.formsFor(it.en) != null }
             }
             ModeCard(mode = mode, count = count, s = s, onClick = { onStartLesson(mode.id) })
             Spacer(Modifier.height(12.dp))
@@ -93,6 +95,7 @@ private val LessonMode.titleKey: LessonModeTitle
         LessonMode.LISTEN -> LessonModeTitle.LISTEN
         LessonMode.TYPE -> LessonModeTitle.TYPE
         LessonMode.MIXED -> LessonModeTitle.MIXED
+        LessonMode.CONJUGATION -> LessonModeTitle.CONJUGATION
     }
 
 @Composable
@@ -103,6 +106,7 @@ private fun ModeCard(mode: LessonMode, count: Int, s: Strings, onClick: () -> Un
         LessonMode.LISTEN -> DuoPurple
         LessonMode.TYPE -> DuoOrange
         LessonMode.MIXED -> DuoRed
+        LessonMode.CONJUGATION -> DuoBlue
     }
     Box(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
