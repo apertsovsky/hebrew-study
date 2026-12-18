@@ -47,7 +47,8 @@ fun HomeScreen(
     progress: ProgressStore,
     lang: AppLanguage,
     onLanguageChange: (AppLanguage) -> Unit,
-    onOpenCategory: (Category?) -> Unit
+    onOpenCategory: (Category?) -> Unit,
+    onOpenCoach: () -> Unit = {}
 ) {
     val s = UiStrings.forLanguage(lang)
     var settingsOpen by remember { mutableStateOf(false) }
@@ -80,6 +81,15 @@ fun HomeScreen(
                     Text("${s.masteredLabel}: ${progress.masteredCount()}", style = MaterialTheme.typography.bodyMedium, color = InkLight)
                 }
             }
+        }
+
+        item {
+            CoachCard(
+                title = s.coachTitle,
+                desc = s.coachDesc,
+                dueText = String.format(s.dueCount, progress.dueCount()),
+                onClick = onOpenCoach
+            )
         }
 
         items(Category.entries.size) { idx ->
@@ -118,6 +128,23 @@ fun HomeScreen(
             },
             onDismiss = { settingsOpen = false }
         )
+    }
+}
+
+@Composable
+private fun CoachCard(title: String, desc: String, dueText: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            .background(DuoPurple).clickable(onClick = onClick)
+            .padding(16.dp)
+    ) {
+        Column {
+            Text(title, color = Color.White, style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(4.dp))
+            Text(desc, color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(8.dp))
+            Text(dueText, color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        }
     }
 }
 

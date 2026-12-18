@@ -34,6 +34,19 @@ enum class LessonMode(val id: String, val titleHe: String, val titleEn: String, 
 
 object ExerciseFactory {
 
+    fun buildCoachSteps(words: List<Word>, seed: Long = System.nanoTime()): List<Exercise> {
+        val rnd = java.util.Random(seed)
+        val pool = words.shuffled(rnd)
+        return pool.map { w ->
+            when (rnd.nextInt(4)) {
+                0 -> Exercise.PictureToHebrew(w, distractors(w, pool, 4))
+                1 -> Exercise.HebrewToEnglish(w, distractors(w, pool, 4))
+                2 -> Exercise.TypeHebrew(w)
+                else -> Exercise.HebrewToTranslit(w, distractors(w, pool, 4))
+            }
+        }
+    }
+
     fun buildSteps(words: List<Word>, mode: LessonMode, seed: Long = System.nanoTime()): List<Exercise> {
         if (words.isEmpty()) return emptyList()
         val rnd = java.util.Random(seed)
