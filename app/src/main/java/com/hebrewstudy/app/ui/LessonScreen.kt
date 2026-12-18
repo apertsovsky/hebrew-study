@@ -273,12 +273,15 @@ fun LessonScreen(
                                 else -> forms.future1s
                             }
                             // options: this form plus forms of other verbs in the pool
-                            val decoys = cur.options.filter { it.id != cur.word.id }
-                                .mapNotNull { VerbConjugations.formsFor(it.en) }
-                                .shuffled().take(3)
-                                .map { listOf(it.presentM, it.presentP, it.past1s, it.future1s) }
-                                .flatten().shuffled()
-                            val choices = (listOf(answer) + decoys).shuffled()
+                            // (remembered: must not reshuffle when the answer state triggers recomposition)
+                            val choices = remember(cur.word.id) {
+                                val decoys = cur.options.filter { it.id != cur.word.id }
+                                    .mapNotNull { VerbConjugations.formsFor(it.en) }
+                                    .shuffled().take(3)
+                                    .map { listOf(it.presentM, it.presentP, it.past1s, it.future1s) }
+                                    .flatten().shuffled()
+                                (listOf(answer) + decoys).shuffled()
+                            }
                             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                                     Text("🔤", fontSize = 48.sp)
