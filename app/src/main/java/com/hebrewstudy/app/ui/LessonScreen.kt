@@ -168,7 +168,25 @@ fun LessonScreen(
                 when (step) {
                     is Exercise.PictureToHebrew -> {
                         val cur = step
-                        BigPictureCard(cur.word.emoji, s.picturePromptHe, s.picturePromptEn)
+                        var translationVisible by remember(cur.word.id) { mutableStateOf(false) }
+                        BigPictureCard(
+                            cur.word.emoji, s.picturePromptHe, s.picturePromptEn,
+                            onTap = { translationVisible = !translationVisible }
+                        ) {
+                            AnimatedVisibility(visible = translationVisible) {
+                                Box(
+                                    modifier = Modifier.padding(bottom = 16.dp).clip(RoundedCornerShape(16.dp))
+                                        .background(DuoBlue.copy(alpha = 0.92f)).padding(horizontal = 20.dp, vertical = 10.dp)
+                                ) {
+                                    Text(
+                                        cur.word.translation(lang),
+                                        color = Color.White,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
+                            }
+                        }
                         OptionGrid(cur.options.map { it.he }, cur.options.map { it.translation(lang) }) { chosenIdx ->
                             val ok = chosenIdx == cur.options.indexOfFirst { it.he == cur.word.he }
                             submitAnswer(ok, cur.word.id)
@@ -238,17 +256,31 @@ fun LessonScreen(
 }
 
 @Composable
-private fun BigPictureCard(emoji: String, titleHe: String, titleEn: String) {
+private fun BigPictureCard(
+    emoji: String,
+    titleHe: String,
+    titleEn: String,
+    onTap: (() -> Unit)? = null,
+    tooltip: (@Composable () -> Unit)? = null
+) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         Text(titleHe, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         Text(titleEn, style = MaterialTheme.typography.bodyMedium, color = InkLight, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(12.dp))
-        Box(
-            modifier = Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(24.dp))
-                .background(Color.White).border(2.dp, Color(0xFFE5E5E5), RoundedCornerShape(24.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(emoji, fontSize = 96.sp)
+        val boxModifier = Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(24.dp))
+            .background(Color.White).border(2.dp, Color(0xFFE5E5E5), RoundedCornerShape(24.dp))
+        if (onTap != null) {
+            Box(modifier = boxModifier.clickable(onClick = onTap), contentAlignment = Alignment.Center) {
+                Text(emoji, fontSize = 96.sp)
+            }
+        } else {
+            Box(modifier = boxModifier, contentAlignment = Alignment.Center) {
+                Text(emoji, fontSize = 96.sp)
+            }
+        }
+        if (tooltip != null) {
+            Spacer(Modifier.height(8.dp))
+            tooltip()
         }
     }
 }
