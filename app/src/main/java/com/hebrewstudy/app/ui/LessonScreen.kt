@@ -101,7 +101,8 @@ fun LessonScreen(
         } else {
             val pool = category?.let { Vocabulary.byCategory(it) } ?: Vocabulary.all
             // prioritise weak words, mix in some fresh ones
-            pool.sortedBy { progress.wordLevel(it.id) }.take(12)
+            val words = pool.sortedBy { progress.wordLevel(it.id) }.take(12)
+            ExerciseFactory.buildSteps(words, mode)
         }
     }
 
