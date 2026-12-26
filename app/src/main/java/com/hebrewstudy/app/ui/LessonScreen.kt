@@ -216,7 +216,25 @@ fun LessonScreen(
 
                     is Exercise.TypeHebrew -> {
                         val cur = step
-                        BigPictureCard(cur.word.emoji, s.typePromptHe, s.typePromptEn)
+                        var translationVisible by remember(cur.word.id) { mutableStateOf(false) }
+                        BigPictureCard(
+                            cur.word.emoji, s.typePromptHe, s.typePromptEn,
+                            onTap = { translationVisible = !translationVisible }
+                        ) {
+                            AnimatedVisibility(visible = translationVisible) {
+                                Box(
+                                    modifier = Modifier.padding(bottom = 16.dp).clip(RoundedCornerShape(16.dp))
+                                        .background(DuoBlue.copy(alpha = 0.92f)).padding(horizontal = 20.dp, vertical = 10.dp)
+                                ) {
+                                    Text(
+                                        cur.word.translation(lang),
+                                        color = Color.White,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
+                            }
+                        }
                         OutlinedTextField(
                             value = typed,
                             onValueChange = { typed = it },
