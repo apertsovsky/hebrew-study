@@ -41,7 +41,7 @@ enum class Category(val en: String, val ru: String, val he: String, val icon: St
     VERBS("Verbs", "Глаголы", "פיעלים", "🏃"),
     ADJECTIVES("Adjectives", "Прилагательные", "תארים", "🌈"),
     TIME("Time", "Время", "זמן", "🕐"),
-    NATURE_WEATHER("Weather", "Погода", "מזג אוויר", "☀️"),
+    WEATHER("Weather", "Погода", "מזג אוויר", "☀️"),
     EMOTIONS("Emotions", "Эмоции", "רגשות", "😊"),
     PHRASES("Phrases", "Фразы", "ביטויים", "💬"),
     NUMBERS("Numbers", "Числа", "מספרים", "🔢"),
@@ -61,17 +61,11 @@ enum class Category(val en: String, val ru: String, val he: String, val icon: St
     TRAVEL_EXTRA("Travel & tourism", "Путешествия", "נסיעות", "🧳"),
     BODY_EXTRA("Body & health", "Тело и здоровье", "גוף ובריאות", "🫀"),
     HEALTH("Health & medicine", "Здоровье и медицина", "בריאות", "🏥"),
-    EMOTIONS_EXTRA("Emotions & feelings", "Эмоции и чувства", "רגשות", "😊"),
-    NATURE_EXTRA("Nature (scenery)", "Природа (пейзаж)", "טבע (נוף)", "🌳"),
-    WEATHER("Weather & seasons", "Погода и времена года", "מזג אוויר", "🌦️"),
-    ANIMALS_EXTRA("Animals (wild)", "Животные (дикие)", "חיות (בר)", "🐾"),
     BIRDS("Birds", "Птицы", "ציפורים", "🐦"),
     SEA("Sea & ocean", "Море и океан", "ים", "🌊"),
     JOBS("Jobs & work", "Профессии и работа", "עבודה", "💼"),
     MONEY("Money & shopping", "Деньги и покупки", "כסף וקניות", "💰"),
     MATH("Math & shapes", "Математика и фигуры", "מתמטיקה", "🔢"),
-    COLORS_EXTRA("Colors & light", "Цвета и свет", "צבעים", "🎨"),
-    PHRASES_EXTRA("Useful phrases", "Полезные фразы", "ביטויים", "🗣️"),
     QUESTIONS("Questions", "Вопросы", "שאלות", "❓"),
     VERB_CONJ("Verb forms", "Формы глаголов", "צורות פועלים", "🔤");
 
@@ -477,7 +471,7 @@ object Vocabulary {
         add(w("חצות", "chatzot", "midnight", "🌚", t))
 
         // ---------- WEATHER ----------
-        val we = Category.NATURE_WEATHER
+        val we = Category.WEATHER
         add(w("מזג אוויר", "mezeg avir", "weather", "🌦️", we))
         add(w("שמשי", "shemshi", "sunny", "☀️", we))
         add(w("גשום", "gashum", "rainy", "🌧️", we))
@@ -1224,7 +1218,7 @@ object Vocabulary {
         add(w("בטיחות", "betichut", "safety", "🦺", gX15))
         add(w("עזרה ראשונה", "ezra rishona", "first aid", "🩹", gX15))
         // ---------- EMOTIONS ----------
-        val gX16 = Category.EMOTIONS
+        val gX16 = Category.EMOTIONS // extra block, merged into EMOTIONS
         add(w("שמח", "sameach", "happy", "😄", gX16))
         add(w("עצוב", "atzuv", "sad", "😢", gX16))
         add(w("כועס", "ko'es", "angry", "😠", gX16))
@@ -1273,7 +1267,7 @@ object Vocabulary {
         add(w("אמיץ", "amitz", "brave", "🦁", gX16))
         add(w("ענווה", "anava", "humility", "🙇", gX16))
         // ---------- NATURE ----------
-        val gX17 = Category.NATURE
+        val gX17 = Category.NATURE // extra block, merged into NATURE
         add(w("יער", "ya'ar", "forest", "🌲", gX17))
         add(w("הר", "har", "mountain", "⛰️", gX17))
         add(w("הר געש", "har ga'ash", "volcano", "🌋", gX17))
@@ -1325,7 +1319,7 @@ object Vocabulary {
         add(w("צומח", "tzomeach", "flora / plant life", "🌿", gX17))
         add(w("סביבה", "sviva", "environment", "🌍", gX17))
         // ---------- WEATHER ----------
-        val gX18 = Category.WEATHER
+        val gX18 = Category.WEATHER // extra block, merged into WEATHER
         add(w("יום", "yom", "day", "☀️", gX18))
         add(w("לילה", "laila", "night", "🌙", gX18))
         add(w("בוקר", "boker", "morning", "🌅", gX18))
@@ -1370,7 +1364,7 @@ object Vocabulary {
         add(w("באביב", "ba'aviv", "in spring", "🌸", gX18))
         add(w("בסתיו", "bastvio", "in autumn", "🍂", gX18))
         // ---------- ANIMALS ----------
-        val gX19 = Category.ANIMALS
+        val gX19 = Category.ANIMALS // extra block, merged into ANIMALS
         add(w("כלב", "kelev", "dog", "🐶", gX19))
         add(w("חתול", "chatul", "cat", "🐱", gX19))
         add(w("פרה", "para", "cow", "🐄", gX19))
@@ -1654,7 +1648,7 @@ object Vocabulary {
         add(w("רבע", "riva", "quarter", "¼", gX24))
         add(w("שליש", "shelish", "third", "⅓", gX24))
         // ---------- COLORS ----------
-        val gX25 = Category.COLORS
+        val gX25 = Category.COLORS // extra block, merged into COLORS
         add(w("אדום", "adom", "red", "🔴", gX25))
         add(w("כחול", "kachol", "blue", "🔵", gX25))
         add(w("ירוק", "yarok", "green", "🟢", gX25))
@@ -1699,7 +1693,7 @@ object Vocabulary {
         add(w("פרוסה", "prusa", "slice", "🍰", gX25))
         add(w("חלק", "chelek", "part / share", "🧩", gX25))
         // ---------- PHRASES ----------
-        val gX26 = Category.PHRASES
+        val gX26 = Category.PHRASES // extra block, merged into PHRASES
         add(w("שלום", "shalom", "hello", "👋", gX26))
         add(w("להתראות", "lehitra'ot", "goodbye", "👋", gX26))
         add(w("בוקר טוב", "boker tov", "good morning", "🌅", gX26))
